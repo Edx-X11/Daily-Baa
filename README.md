@@ -48,6 +48,10 @@ The website (`site/static/baa.js`) and the Python game (`daily_baa/`) are checke
 
 **Daily Baa for VRChat** (VCC listing `https://guess.etworks.xyz/vpm.json`, built from [`vrchat/`](vrchat)): a Sheep Field where the whole instance hunts today's sheep together, the same sheep as the website, synced for late joiners, with each player's tally kept by VRChat persistence. Every push checks the rules against `spec/daily-numbers.tsv` and 400 games of the Python version. See [the wiki](https://github.com/Edx-X11/NumberGuessingGame/wiki/VRChat).
 
+## Releases
+
+Releases happen on their own when a new version reaches `main`. Bumping the version in `pyproject.toml` (with its `CHANGELOG.md` entry) publishes the wheel and source package. Bumping a VRChat package's version publishes its VCC zip and .unitypackage. Both appear on the [Releases page](https://github.com/Edx-X11/NumberGuessingGame/releases).
+
 ## Licence
 
 MIT. Made with love by [Maddie/Matta (E_DX)](https://maddie.etworks.xyz/) for RB Industries.
