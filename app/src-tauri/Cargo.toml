@@ -1,6 +1,6 @@
 [package]
 name = "daily-baa"
-version = "2.0.0"
+version = "0.0.0"
 description = "One sheep a day, hiding behind a number from 1 to 100. Find it in six guesses."
 authors = ["Maddie/Matta (E_DX)"]
 license = "MIT"
