@@ -65,7 +65,7 @@ jobs:
             name: windows
           - os: ubuntu-22.04
             name: linux
-          - os: macos-14
+          - os: macos-15
             name: macos
             target: universal-apple-darwin
     runs-on: ${{ matrix.os }}
@@ -127,6 +127,7 @@ jobs:
 
   flatpak:
     needs: [prepare, desktop]
+    if: always() && needs.prepare.result == 'success'
     runs-on: ubuntu-latest
     container:
       image: bilelmoussaoui/flatpak-github-actions:gnome-47
@@ -158,6 +159,7 @@ jobs:
 
   snap:
     needs: [prepare, desktop]
+    if: always() && needs.prepare.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -202,7 +204,7 @@ jobs:
             python: '3.12'
             arch: x64
             name: linux-x86_64
-          - os: macos-14
+          - os: macos-15
             python: '3.12'
             arch: arm64
             name: macos-arm64
@@ -256,6 +258,7 @@ jobs:
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager --install "ndk;27.2.12479018" "platforms;android-34" "build-tools;34.0.0" >/dev/null
           echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
@@ -264,7 +267,8 @@ jobs:
         run: |
           npx --yes @tauri-apps/cli@^2 android init --ci
           npx --yes @tauri-apps/cli@^2 icon ../icon.png
-          npx --yes @tauri-apps/cli@^2 android build --apk --debug
+          # Maven Central sometimes answers 'too many requests': try three times
+          for i in 1 2 3; do npx --yes @tauri-apps/cli@^2 android build --apk --debug && exit 0; echo "Retrying in 60 s..."; sleep 60; done; exit 1
       - name: Name it
         run: |
           mkdir -p out
