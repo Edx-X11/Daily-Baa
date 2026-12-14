@@ -29,6 +29,30 @@ def field(game, colour):
     return "\n".join(rows)
 
 
+def _console():
+    """Make the terminal safe to print to, and say whether it shows colours. Old consoles (Windows 7 and 8, or output
+    sent to a file on Windows) can't show the sheep emoji, so those print as '?' rather than crashing; Windows consoles
+    that can't understand colour codes get none."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            "🐑⬆❌".encode(stream.encoding or "ascii")
+        except (UnicodeEncodeError, LookupError):
+            try:
+                stream.reconfigure(errors="replace")
+            except (AttributeError, ValueError):
+                pass
+    if sys.platform != "win32":
+        return True
+    try:
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.GetStdHandle(-11)
+        mode = ctypes.c_uint32()
+        return bool(k.GetConsoleMode(h, ctypes.byref(mode)) and k.SetConsoleMode(h, mode.value | 0x0004))
+    except (AttributeError, OSError):
+        return False
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="daily-baa", description="Find the sheep hiding in the field.")
     g = p.add_mutually_exclusive_group()
@@ -40,7 +64,8 @@ def main(argv=None):
     a = p.parse_args(argv)
     mode = "practice" if a.practice else "classic" if a.classic else "daily"
     day = date.fromisoformat(a.date) if a.date else date.today()
-    colour = not a.plain and sys.stdout.isatty()
+    vt = _console()
+    colour = not a.plain and sys.stdout.isatty() and vt
     game = Game(mode, day=day)
 
     title = f"Daily Baa #{puzzle_number(day)}" if mode == "daily" else MODES[mode]["name"]
