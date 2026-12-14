@@ -3,6 +3,7 @@
 using System;
 using System.Globalization;
 using System.IO;
+using RBI.DailyBaa;
 
 internal static class Program
 {

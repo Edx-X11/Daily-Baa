@@ -44,6 +44,10 @@ The sheep for a date is the first 4 bytes of SHA-256 of `daily-baa:` + the date 
 
 The website (`site/static/baa.js`) and the Python game (`daily_baa/`) are checked against the same 400 days in `spec/daily-numbers.tsv`, so they never disagree.
 
+## In VRChat
+
+**Daily Baa for VRChat** (VCC listing `https://guess.etworks.xyz/vpm.json`, built from [`vrchat/`](vrchat)): a Sheep Field where the whole instance hunts today's sheep together, the same sheep as the website, synced for late joiners, with each player's tally kept by VRChat persistence. Every push checks the rules against `spec/daily-numbers.tsv` and 400 games of the Python version. See [the wiki](https://github.com/Edx-X11/NumberGuessingGame/wiki/VRChat).
+
 ## Licence
 
 MIT. Made with love by [Maddie/Matta (E_DX)](https://maddie.etworks.xyz/) for RB Industries.
