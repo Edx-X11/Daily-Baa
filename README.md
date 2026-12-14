@@ -6,12 +6,16 @@
 Play it in a browser or a terminal; both pick the same sheep. Themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a>.</p>
 
 <p align="center">
-<a href="https://github.com/Edx-X11/NumberGuessingGame/actions/workflows/ci.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/Edx-X11/NumberGuessingGame/ci.yml?branch=main&style=for-the-badge&labelColor=160c12&color=8fd6a5&label=build"></a>
+<a href="https://github.com/Edx-X11/Daily-Baa/actions/workflows/ci.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/Edx-X11/Daily-Baa/ci.yml?branch=main&style=for-the-badge&labelColor=160c12&color=8fd6a5&label=build"></a>
 <a href="https://guess.etworks.xyz/"><img alt="Play" src="https://img.shields.io/badge/play-guess.etworks.xyz-e7a3ad?style=for-the-badge&labelColor=160c12"></a>
-<a href="https://github.com/Edx-X11/NumberGuessingGame/wiki"><img alt="Wiki" src="https://img.shields.io/badge/wiki-read%20me-f3c1c9?style=for-the-badge&labelColor=160c12"></a>
+<a href="https://github.com/Edx-X11/Daily-Baa/wiki"><img alt="Wiki" src="https://img.shields.io/badge/wiki-read%20me-f3c1c9?style=for-the-badge&labelColor=160c12"></a>
 </p>
 
 ![Daily Baa: the field after three guesses](docs/screenshot.png)
+
+## Download
+
+**[Get the latest release](https://github.com/Edx-X11/Daily-Baa/releases/latest)**: apps for Windows, macOS and Linux (AppImage, .deb, .rpm, Flatpak, Snap), Android, plus terminal editions that run as far back as Windows 7. See the wiki's [Apps](https://github.com/Edx-X11/Daily-Baa/wiki/Apps) page for which file to pick.
 
 ## How to play
 
@@ -36,7 +40,7 @@ python3 main.py --practice   # a random sheep
 python3 main.py --classic    # 1 to 6, three tries
 ```
 
-Or install it as a command: `pip install git+https://github.com/Edx-X11/NumberGuessingGame`, then `daily-baa`. Python 3.10 or newer, nothing else.
+Or install it as a command: `pip install git+https://github.com/Edx-X11/Daily-Baa`, then `daily-baa`. Python 3.10 or newer, nothing else.
 
 ## How everyone gets the same sheep
 
@@ -46,11 +50,11 @@ The website (`site/static/baa.js`) and the Python game (`daily_baa/`) are checke
 
 ## In VRChat
 
-**Daily Baa for VRChat** (VCC listing `https://guess.etworks.xyz/vpm.json`, built from [`vrchat/`](vrchat)): a Sheep Field where the whole instance hunts today's sheep together, the same sheep as the website, synced for late joiners, with each player's tally kept by VRChat persistence. Every push checks the rules against `spec/daily-numbers.tsv` and 400 games of the Python version. See [the wiki](https://github.com/Edx-X11/NumberGuessingGame/wiki/VRChat).
+**Daily Baa for VRChat** (VCC listing `https://guess.etworks.xyz/vpm.json`, built from [`vrchat/`](vrchat)): a Sheep Field where the whole instance hunts today's sheep together, the same sheep as the website, synced for late joiners, with each player's tally kept by VRChat persistence. Every push checks the rules against `spec/daily-numbers.tsv` and 400 games of the Python version. See [the wiki](https://github.com/Edx-X11/Daily-Baa/wiki/VRChat).
 
 ## Releases
 
-Releases happen on their own when a new version reaches `main`. Bumping the version in `pyproject.toml` (with its `CHANGELOG.md` entry) publishes the wheel and source package. Bumping a VRChat package's version publishes its VCC zip and .unitypackage. Both appear on the [Releases page](https://github.com/Edx-X11/NumberGuessingGame/releases).
+Releases happen on their own when a new version reaches `main`. Bumping the version in `pyproject.toml` (with its `CHANGELOG.md` entry) publishes the wheel and source package. Bumping a VRChat package's version publishes its VCC zip and .unitypackage. Both appear on the [Releases page](https://github.com/Edx-X11/Daily-Baa/releases).
 
 ## Licence
 
