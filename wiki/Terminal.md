@@ -1,6 +1,6 @@
 # Terminal
 
-Python 3.9 or newer.
+Python 3.10 or newer.
 
 ```sh
 python3 main.py                       # today's Daily Baa

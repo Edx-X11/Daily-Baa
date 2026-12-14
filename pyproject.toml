@@ -9,7 +9,7 @@ description = "Find the sheep hiding in a field of 1 to 100: a daily number puzz
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Maddie/Matta (E_DX)" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 
 [project.urls]
 Homepage = "https://guess.etworks.xyz/"

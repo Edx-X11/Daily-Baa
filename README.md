@@ -36,7 +36,7 @@ python3 main.py --practice   # a random sheep
 python3 main.py --classic    # 1 to 6, three tries
 ```
 
-Or install it as a command: `pip install git+https://github.com/Edx-X11/NumberGuessingGame`, then `daily-baa`. Python 3.9 or newer, nothing else.
+Or install it as a command: `pip install git+https://github.com/Edx-X11/NumberGuessingGame`, then `daily-baa`. Python 3.10 or newer, nothing else.
 
 ## How everyone gets the same sheep
 
