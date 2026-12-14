@@ -1,0 +1,9 @@
+{
+  "pages": "https://guess.etworks.xyz",
+  "listingName": "E_DX: Daily Baa for VRChat",
+  "listingId": "xyz.etworks.guess.vpm",
+  "alsoList": ["https://seeds.etworks.xyz/vpm.json"],
+  "packages": [
+    { "name": "com.edx-x11.dailybaa", "folder": "Sheep Field", "unitypackage": "Daily-Baa-Sheep-Field.unitypackage" }
+  ]
+}

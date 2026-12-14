@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "daily-baa"
+version = "2.0.0"
+description = "Find the sheep hiding in a field of 1 to 100: a daily number puzzle for the terminal, the same as guess.etworks.xyz."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Maddie/Matta (E_DX)" }]
+requires-python = ">=3.10"
+
+[project.urls]
+Homepage = "https://guess.etworks.xyz/"
+Source = "https://github.com/Edx-X11/NumberGuessingGame"
+
+[project.scripts]
+daily-baa = "daily_baa.cli:main"
+
+[tool.setuptools]
+packages = ["daily_baa"]

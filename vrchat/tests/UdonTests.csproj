@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles Daily Baa's plain C# rules (the same files Unity and UdonSharp compile), with E_DX Udon Core from
+       a pinned commit of Edx-X11/seedgen (CI checks it out to _core), and checks them against the Python game. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <CoreDir Condition="'$(CoreDir)' == ''">../../_core/vrchat/unity/Assets/EDX Assets/Core/Runtime</CoreDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../unity/Assets/EDX Assets/Sheep Field/BaaRules.cs" />
+    <Compile Include="$(CoreDir)/EDXHash.cs" />
+    <Compile Include="$(CoreDir)/EDXDaily.cs" />
+  </ItemGroup>
+</Project>
