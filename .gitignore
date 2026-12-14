@@ -6,3 +6,6 @@ dist/
 _site/
 .venv/
 .DS_Store
+_core/
+vrchat/tests/bin/
+vrchat/tests/obj/

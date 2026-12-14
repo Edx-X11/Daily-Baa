@@ -1,0 +1,15 @@
+{
+  "name": "com.edx-x11.dailybaa",
+  "displayName": "Daily Baa for VRChat",
+  "version": "1.0.0",
+  "url": "https://guess.etworks.xyz/vpm/com.edx-x11.dailybaa-1.0.0.zip",
+  "unity": "2022.3",
+  "description": "Daily Baa in a VRChat world: a 10 x 10 field where everyone in the instance hunts today's sheep together (the same sheep as guess.etworks.xyz), or a practice one. Synced for late joiners, with each player's tally kept by VRChat persistence and events for your own scripts. After adding it, use EDX Assets > Sheep Field > Create Sheep Field.",
+  "author": { "name": "Maddie/Matta (E_DX)", "url": "https://maddie.etworks.xyz/" },
+  "license": "MIT",
+  "licensesUrl": "https://github.com/Edx-X11/NumberGuessingGame/blob/main/LICENSE",
+  "documentationUrl": "https://github.com/Edx-X11/NumberGuessingGame/wiki/VRChat",
+  "changelogUrl": "https://github.com/Edx-X11/NumberGuessingGame/blob/main/vrchat/vpm/com.edx-x11.dailybaa/CHANGELOG.md",
+  "keywords": ["vrchat", "udon", "udonsharp", "game", "daily", "puzzle", "world"],
+  "vpmDependencies": { "com.vrchat.worlds": ">=3.10.4", "com.edx-x11.udoncore": ">=1.0.0" }
+}
