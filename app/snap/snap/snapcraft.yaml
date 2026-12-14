@@ -1,0 +1,30 @@
+# Snap: wraps the app built for the .deb (the workflow copies it next to this folder as daily-baa.deb).
+name: daily-baa
+base: core22
+version: '0.0.0'
+summary: One sheep a day, hiding behind a number from 1 to 100. Find it in six guesses.
+description: |
+  One sheep a day, hiding behind a number from 1 to 100. Find it in six guesses.
+  Made by Maddie/Matta (E_DX). https://etworks.xyz/
+grade: stable
+confinement: strict
+license: MIT
+
+apps:
+  daily-baa:
+    command: usr/bin/daily-baa
+    extensions: [gnome]
+    desktop: usr/share/applications/xyz.etworks.dailybaa.desktop
+    plugs: [network]
+
+parts:
+  daily-baa:
+    plugin: dump
+    source: daily-baa.deb
+    source-type: deb
+    stage-packages:
+      - libwebkit2gtk-4.1-0
+    override-build: |
+      craftctl default
+      mkdir -p $CRAFT_PART_INSTALL/usr/share/applications
+      sed 's|^Icon=.*|Icon=${SNAP}/meta/gui/daily-baa.png|' $CRAFT_PROJECT_DIR/xyz.etworks.dailybaa.desktop > $CRAFT_PART_INSTALL/usr/share/applications/xyz.etworks.dailybaa.desktop

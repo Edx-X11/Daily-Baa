@@ -1,0 +1,31 @@
+# Flatpak: wraps the app built for the .deb (the workflow copies it here as daily-baa.deb).
+app-id: xyz.etworks.dailybaa
+runtime: org.gnome.Platform
+runtime-version: '47'
+sdk: org.gnome.Sdk
+command: daily-baa
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+modules:
+  - name: daily-baa
+    buildsystem: simple
+    sources:
+      - type: file
+        path: daily-baa.deb
+      - type: file
+        path: xyz.etworks.dailybaa.desktop
+      - type: file
+        path: xyz.etworks.dailybaa.metainfo.xml
+      - type: file
+        path: icon-512.png
+    build-commands:
+      - ar -x daily-baa.deb
+      - tar -xf data.tar.*
+      - install -Dm755 usr/bin/daily-baa /app/bin/daily-baa
+      - install -Dm644 xyz.etworks.dailybaa.desktop /app/share/applications/xyz.etworks.dailybaa.desktop
+      - install -Dm644 xyz.etworks.dailybaa.metainfo.xml /app/share/metainfo/xyz.etworks.dailybaa.metainfo.xml
+      - install -Dm644 icon-512.png /app/share/icons/hicolor/512x512/apps/xyz.etworks.dailybaa.png

@@ -1,0 +1,9 @@
+dist/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/icons/
+linux/*.deb
+linux/icon-512.png
+snap/*.deb
+snap/*.desktop
+snap/snap/gui/*.png

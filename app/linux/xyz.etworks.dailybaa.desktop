@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Daily Baa
+Comment=One sheep a day, hiding behind a number from 1 to 100. Find it in six guesses.
+Exec=daily-baa
+Icon=xyz.etworks.dailybaa
+Categories=Game;LogicGame;
+Terminal=false
