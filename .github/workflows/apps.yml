@@ -141,7 +141,7 @@ jobs:
       - name: Gather the pieces
         run: |
           cp linux-out/*.deb "app/linux/$SLUG.deb"
-          cp app/icon.png app/linux/icon-512.png
+          cp app/icon-512.png app/linux/icon-512.png
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           manifest-path: app/linux/xyz.etworks.dailybaa.yml
@@ -171,7 +171,8 @@ jobs:
         run: |
           cp linux-out/*.deb "app/snap/$SLUG.deb"
           cp app/linux/xyz.etworks.dailybaa.desktop app/snap/
-          cp app/icon.png "app/snap/snap/gui/$SLUG.png"
+          mkdir -p app/snap/snap/gui
+          cp app/icon-512.png "app/snap/snap/gui/$SLUG.png"
           sed -i "s/^version: .*/version: '${{ needs.prepare.outputs.version }}'/" app/snap/snap/snapcraft.yaml
       - uses: snapcore/action-build@v1
         id: snap
@@ -263,12 +264,15 @@ jobs:
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
       - name: Build the APK
-        working-directory: app/src-tauri
+        # The Android build calls back into the Tauri CLI through npm, so it needs a package.json with a "tauri" script
+        working-directory: app
         run: |
-          npx --yes @tauri-apps/cli@^2 android init --ci
-          npx --yes @tauri-apps/cli@^2 icon ../icon.png
+          printf '{"private":true,"scripts":{"tauri":"tauri"},"devDependencies":{"@tauri-apps/cli":"^2"}}\n' > package.json
+          npm install --no-audit --no-fund
+          npm run tauri android init -- --ci
+          npm run tauri icon -- icon.png
           # Maven Central sometimes answers 'too many requests': try three times
-          for i in 1 2 3; do npx --yes @tauri-apps/cli@^2 android build --apk --debug && exit 0; echo "Retrying in 60 s..."; sleep 60; done; exit 1
+          for i in 1 2 3; do npm run tauri android build -- --apk --debug && exit 0; echo "Retrying in 60 s..."; sleep 60; done; exit 1
       - name: Name it
         run: |
           mkdir -p out
