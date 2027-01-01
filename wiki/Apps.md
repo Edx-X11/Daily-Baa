@@ -33,7 +33,7 @@ Every release has a build for each system: download from the **[latest release](
 | Linux on ARM (Raspberry Pi 4 and 5, ARM laptops) | `-linux-aarch64.AppImage`, `-linux-arm64.deb`, `-linux-aarch64.rpm` or `-linux-aarch64.tar.gz` |
 | Flatpak | `.flatpak`: `flatpak install --user <file>` |
 | Snap | `.snap`: `sudo snap install --dangerous <file>` |
-| FreeBSD (amd64) | `-freebsd-amd64.pkg`: `pkg add ./Daily-Baa-<version>-freebsd-amd64.pkg`, or the plain `-freebsd-amd64.tar.gz` |
+| FreeBSD 15 (amd64) | `-freebsd-amd64.pkg`: `pkg add ./Daily-Baa-<version>-freebsd-amd64.pkg`, or the plain `-freebsd-amd64.tar.gz`. Other FreeBSD versions: the `.pyz` below, or install from the website. |
 | Terminal | `-terminal-linux-x86_64`, `-terminal-macos-arm64`, `-terminal-macos-intel`, or `pip install` the wheel |
 | Terminal, any system with Python 3.8 or newer | `-terminal-any.pyz`: `python3 Daily-Baa-<version>-terminal-any.pyz` (FreeBSD, OpenBSD, NetBSD, older Macs, any processor) |
 | Android | `Daily-Baa-<version>-android.apk`: open it on your phone and allow installing from your browser |
@@ -52,7 +52,7 @@ Every file's SHA-256 is listed in `SHA256SUMS-apps.txt` on the release.
 
 The builds are made and checked by the **Apps** workflow, not by hand on each kind of computer:
 
-- The FreeBSD app is built inside FreeBSD, started there on a screen nobody sees to check it stays open, and its package is installed there.
+- The FreeBSD app is built inside FreeBSD 15, started there on a screen nobody sees to check it stays open, and its package is installed there.
 - The `.pyz` is run on Python 3.8 and a current Python.
 - The website's scripts are kept to JavaScript that old browsers understand, and a stylesheet gives older browsers plainer colours and fixed sizes. That has been checked by test, not on real old phones or Macs, so if something looks wrong on yours, [open an issue](https://github.com/Edx-X11/Daily-Baa/issues).
 - There is no App Store app for iPhone and iPad: Apple only lets signed apps from a paid developer account be installed, so the website is the iPhone and iPad app.
