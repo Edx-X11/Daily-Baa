@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Opens the website in a real browser (Chrome or Chromium, driven by Playwright) and checks it as a visitor would
-find it: it loads cleanly, plays, installs as an app, works with no connection, fits a phone, and still works when
+find it: it loads cleanly, works, installs as an app, works with no connection, fits a phone, and still works when
 the newer browser features are taken away (the nearest thing to an old browser that can be run in a test).
 
     python3 tools/browser-test.py            # serves site/ itself
@@ -14,7 +14,6 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(ROOT, "site")
-NAME = "Daily Baa"
 
 passed = failed = 0
 
@@ -42,17 +41,16 @@ def serve():
 
 
 # Takes newer features away before the page's own scripts run, as an old browser would lack them.
-OLD_BROWSER = """
+OLD_BROWSER_TEMPLATE = """
 (function () {
   try { delete String.prototype.padStart; } catch (e) {}
   try { delete Element.prototype.closest; } catch (e) {}
   try { delete Element.prototype.append; delete Document.prototype.append; delete DocumentFragment.prototype.append; } catch (e) {}
   try { delete NodeList.prototype.forEach; } catch (e) {}
-  try { Object.defineProperty(window, 'crypto', { value: undefined, configurable: true }); } catch (e) {}
+  if (%(CRYPTO)s) { try { Object.defineProperty(window, 'crypto', { value: undefined, configurable: true }); } catch (e) {} }
   try { Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }); } catch (e) {}
   try { Object.defineProperty(navigator, 'serviceWorker', { value: undefined, configurable: true }); delete Navigator.prototype.serviceWorker; } catch (e) {}
-  try { delete window.TextEncoder; } catch (e) {}
-  try { window.fetch = undefined; } catch (e) {}
+  if (%(CRYPTO)s) { try { delete window.TextEncoder; } catch (e) {} try { window.fetch = undefined; } catch (e) {} }
   var toggle = DOMTokenList.prototype.toggle;
   DOMTokenList.prototype.toggle = function (name) { return toggle.call(this, name); };   // old: the second part is ignored
   window.__oldBrowser = true;
@@ -61,10 +59,27 @@ OLD_BROWSER = """
 
 
 def watch(page, problems):
-    page.on("console", lambda m: problems.append("console: " + m.text) if m.type == "error" else None)
+    """Collects anything that goes wrong on the page. Other sites are never contacted: a request to one is answered
+    "not found" here, which is also what the page must cope with when they are down."""
+    def outside(route):
+        route.fulfill(status=404, headers={"access-control-allow-origin": "*", "content-type": "application/json"}, body="{}")
+    page.route(lambda u: "127.0.0.1" not in u and not u.startswith(("data:", "blob:")), outside)
+
+    def console(m):
+        where = (m.location or {}).get("url", "")
+        if m.type == "error" and ("127.0.0.1" in where or where == ""):
+            problems.append("console: " + m.text)
+    page.on("console", console)
     page.on("pageerror", lambda e: problems.append("error: " + str(e)))
     page.on("requestfailed", lambda r: problems.append("failed: " + r.url) if "127.0.0.1" in r.url else None)
     page.on("response", lambda r: problems.append("%d: %s" % (r.status, r.url)) if r.status >= 400 and "127.0.0.1" in r.url else None)
+
+
+# ------------------------------------------------------------------ this site
+NAME = "Daily Baa"
+READY = ".cell"                 # on the page once its script has run
+KEPT = "/static/baa.js"         # a file the service worker must have kept
+OLD_WITHOUT_CRYPTO = True       # the old-browser run also takes away crypto, TextEncoder and fetch
 
 
 def play(page, label):
@@ -102,6 +117,20 @@ def play(page, label):
     check(page.locator("#trail li").count() >= 1, label + ": a practice round takes guesses")
 
 
+def offline(page, url):
+    page.goto(url + "?mode=practice")
+    page.wait_for_selector(READY)
+    check(page.inner_text("#title") == "Practice", "with no connection the app's Practice shortcut opens Practice")
+    page.locator('.cell[data-n="50"]').click()
+    check(page.locator("#trail li").count() == 1, "with no connection a round can be played")
+
+
+def phone(page, label):
+    box = page.locator('.cell[data-n="100"]').bounding_box()
+    check(box and box["width"] >= 20 and abs(box["width"] - box["height"]) < 2, label + ": the squares are square and big enough to tap", box)
+    page.locator('.cell[data-n="50"]').tap()
+    check(page.locator("#trail li").count() == 1, label + ": tapping a square guesses")
+
 def main():
     server, url = serve()
     chrome = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
@@ -119,10 +148,10 @@ def main():
         problems = []
         watch(page, problems)
         page.goto(url)
-        page.wait_for_selector(".cell")
+        page.wait_for_selector(READY)
         check(NAME in page.title(), "the page opens", page.title())
         play(page, "desktop")
-        check(problems == [], "no errors, missing files or failed requests while playing", problems)
+        check(problems == [], "no errors, missing files or failed requests while using it", problems)
 
         # the theme button
         before = page.evaluate("getComputedStyle(document.body).backgroundColor")
@@ -159,23 +188,19 @@ def main():
         check(True, "the service worker takes charge of the page")
         kept = page.evaluate("""async () => { var names = await caches.keys(), all = [];
                 for (var n of names) { var c = await caches.open(n); (await c.keys()).forEach(function (r) { all.push(new URL(r.url).pathname); }); } return all; }""")
-        check(len(kept) >= 20 and "/static/baa.js" in kept and "/" in kept, "it has kept the site's files on the device", len(kept))
+        check(len(kept) >= 20 and KEPT in kept and "/" in kept, "it has kept the site's files on the device", len(kept))
         context.set_offline(True)
         server.shutdown()          # really gone: nothing is listening any more
         offline_problems = []
         page2 = context.new_page()
         watch(page2, offline_problems)
         page2.goto(url)
-        page2.wait_for_selector(".cell")
-        check(NAME in page2.title() and page2.locator(".cell").count() > 0, "with no connection the page still opens")
+        page2.wait_for_selector(READY)
+        check(NAME in page2.title() and page2.locator(READY).count() > 0, "with no connection the page still opens")
         fonts = page2.evaluate("document.fonts.ready.then(function () { return Array.from(document.fonts).filter(function (f) { return f.status === 'loaded'; }).length; })")
         check(fonts >= 1, "with no connection its fonts still load", fonts)
-        check(page2.evaluate("getComputedStyle(document.querySelector('.cell')).display") == "grid", "with no connection its styles are applied")
-        page2.goto(url + "?mode=practice")
-        page2.wait_for_selector(".cell")
-        check(page2.inner_text("#title") == "Practice", "with no connection the app's Practice shortcut opens Practice")
-        page2.locator('.cell[data-n="50"]').click()
-        check(page2.locator("#trail li").count() == 1, "with no connection a round can be played")
+        check(page2.evaluate("getComputedStyle(document.querySelector('header.top')).display") == "flex", "with no connection its styles are applied")
+        offline(page2, url)
         check(offline_problems == [], "with no connection nothing is missing", offline_problems)
         context.close()
         server, url = serve()
@@ -189,14 +214,14 @@ def main():
             context.add_init_script(script)
             page = context.new_page()
             page.goto(url)
-            page.wait_for_selector(".cell")
+            page.wait_for_selector(READY)
             check(not page.locator("#app").is_visible() and page.locator('a[href="#app"]:visible').count() == 0, label + ": Get the app and the links to it are hidden")
             context.close()
         context = browser.new_context()
         context.add_init_script("window.__TAURI__ = { opener: { openUrl: function () {} } };")
         page = context.new_page()
         page.goto(url)
-        page.wait_for_selector(".cell")
+        page.wait_for_selector(READY)
         check(not page.locator("#app").is_visible(), "inside the downloaded app, Get the app is hidden")
         check(page.evaluate("navigator.serviceWorker.getRegistrations().then(function (r) { return r.length; })") == 0, "and the downloaded app registers no service worker")
         context.close()
@@ -210,13 +235,10 @@ def main():
             problems = []
             watch(page, problems)
             page.goto(url)
-            page.wait_for_selector(".cell")
+            page.wait_for_selector(READY)
             wide = page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
             check(wide[0] <= wide[1], label + ": the page fits the screen's width", wide)
-            box = page.locator('.cell[data-n="100"]').bounding_box()
-            check(box and box["width"] >= 20 and abs(box["width"] - box["height"]) < 2, label + ": the squares are square and big enough to tap", box)
-            page.locator('.cell[data-n="50"]').tap()
-            check(page.locator("#trail li").count() == 1, label + ": tapping a square guesses")
+            phone(page, label)
             how = page.inner_text("#install-how")
             if device == "iPhone 13":
                 check("Share" in how and "Add to Home Screen" in how, label + ": it explains Share, Add to Home Screen", how)
@@ -232,13 +254,13 @@ def main():
 
         # ------------------------------------------------------------ an old browser (newer features taken away)
         context = browser.new_context(viewport={"width": 1024, "height": 768})
-        context.add_init_script(OLD_BROWSER)
+        context.add_init_script(OLD_BROWSER_TEMPLATE % {"CRYPTO": "true" if OLD_WITHOUT_CRYPTO else "false"})
         page = context.new_page()
         problems = []
         watch(page, problems)
         page.goto(url)
-        page.wait_for_selector(".cell")
-        check(page.evaluate("window.__oldBrowser === true && !String.prototype.padStart && typeof crypto === 'undefined' || !!window.__oldBrowser"), "old browser: the newer features are gone for this part")
+        page.wait_for_selector(READY)
+        check(page.evaluate("window.__oldBrowser === true"), "old browser: the newer features are taken away before the page starts")
         play(page, "old browser")
         page.click(".theme-toggle")
         check(page.evaluate("document.documentElement.getAttribute('data-theme')") in ("light", "dark"), "old browser: the theme button works")
@@ -251,7 +273,7 @@ def main():
             context = browser.new_context(viewport={"width": 1280, "height": 900})
             page = context.new_page()
             page.goto(url)
-            page.wait_for_selector(".cell")
+            page.wait_for_selector(READY)
             page.wait_for_timeout(1800)
             page.locator("#app").scroll_into_view_if_needed()
             page.screenshot(path=os.path.join(shots, "get-the-app.png"))
