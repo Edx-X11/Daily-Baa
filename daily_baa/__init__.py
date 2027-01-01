@@ -2,4 +2,4 @@
 from .game import Game, MODES, daily_number, puzzle_number, share_text
 
 __all__ = ["Game", "MODES", "daily_number", "puzzle_number", "share_text"]
-__version__ = "2.0.0"
+__version__ = "2.1.0"

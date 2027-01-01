@@ -2,6 +2,10 @@
 (function () {
   'use strict';
   var B = window.Baa, $ = function (q) { return document.querySelector(q); };
+  // Old browsers: no forEach on a list of elements, no closest(), no two-argument classList.toggle, no append().
+  function each(q, fn) { Array.prototype.forEach.call(document.querySelectorAll(q), fn); }
+  function setClass(el, name, on) { if (on) el.classList.add(name); else el.classList.remove(name); }
+  function up(el, name) { while (el && el.nodeType === 1) { if (el.classList.contains(name)) return el; el = el.parentNode; } return null; }
   var KEY_DAY = 'daily-baa-day', KEY_STATS = 'daily-baa-stats';
   var game, mode = 'daily', today = B.localISO();
 
@@ -10,12 +14,12 @@
   function toast(t) { var x = $('#toast'); x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { x.hidden = true; }, 1800); }
 
   // ---------------------------------------------------------------- starting a round
-  async function start(m) {
+  function start(m) {
     mode = m; today = B.localISO();
-    document.querySelectorAll('[data-mode]').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.mode === m); });
+    each('[data-mode]', function (t) { t.setAttribute('aria-selected', t.getAttribute('data-mode') === m); });
     var rules = B.MODES[m];
     if (m === 'daily') {
-      game = new B.Game('daily', await B.dailyNumber(today), today);
+      game = new B.Game('daily', B.dailyNumberNow(today), today);
       var saved = get(KEY_DAY);
       if (saved && saved.day === today) game.replay(saved.guesses);
       $('#title').textContent = 'Daily Baa #' + B.puzzleNumber(today);
@@ -33,10 +37,10 @@
   function buildField() {
     var f = $('#field');
     f.textContent = '';
-    f.classList.toggle('small', game.high <= 10);
+    setClass(f, 'small', game.high <= 10);
     for (var n = game.low; n <= game.high; n++) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'cell'; b.textContent = n; b.dataset.n = n;
+      b.type = 'button'; b.className = 'cell'; b.textContent = n; b.setAttribute('data-n', n);
       b.setAttribute('aria-label', 'Guess ' + n);
       f.appendChild(b);
     }
@@ -45,7 +49,7 @@
   function hint(html, win) {
     var h = $('#hint');
     if (html) h.innerHTML = html;
-    h.classList.toggle('win', !!win);
+    setClass(h, 'win', !!win);
   }
 
   // ---------------------------------------------------------------- drawing
@@ -53,8 +57,8 @@
     var tried = {};
     game.guesses.forEach(function (g) { tried[g[0]] = g[1]; });
     var over = game.over();
-    document.querySelectorAll('.cell').forEach(function (c) {
-      var n = +c.dataset.n, r = tried[n];
+    each('.cell', function (c) {
+      var n = +c.getAttribute('data-n'), r = tried[n];
       c.className = 'cell';
       c.disabled = over || !!r || n < game.lo || n > game.hi;
       if (r === 'win') {
@@ -62,7 +66,7 @@
         var img = document.createElement('img'); img.src = 'static/img/sheep.svg'; img.alt = 'The sheep, at ' + n; c.appendChild(img);
       } else {
         if (c.firstChild && c.firstChild.tagName === 'IMG') c.textContent = n;
-        if (r) c.classList.add('tried', r);
+        if (r) { c.classList.add('tried'); c.classList.add(r); }
         else if (over || n < game.lo || n > game.hi) c.classList.add('out');
         if (over && !game.won() && n === game.answer) c.classList.add('reveal');
       }
@@ -112,22 +116,32 @@
     paint();
   }
   $('#field').addEventListener('click', function (e) {
-    var c = e.target.closest('.cell');
-    if (c && !c.disabled) play(+c.dataset.n);
+    var c = up(e.target, 'cell');
+    if (c && !c.disabled) play(+c.getAttribute('data-n'));
   });
   $('#guess-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var v = $('#guess-in').value.trim();
+    var v = $('#guess-in').value.replace(/^\s+|\s+$/g, '');
     if (!/^\d+$/.test(v)) { hint('Type a whole number from <b>' + game.low + '</b> to <b>' + game.high + '</b>.'); return; }
     play(parseInt(v, 10));
     $('#guess-in').value = '';
     $('#guess-in').focus();
   });
-  document.querySelectorAll('[data-mode]').forEach(function (t) { t.addEventListener('click', function () { start(t.dataset.mode); }); });
+  each('[data-mode]', function (t) { t.addEventListener('click', function () { start(t.getAttribute('data-mode')); }); });
   $('#again-btn').addEventListener('click', function () { start(mode); });
   $('#share-btn').addEventListener('click', function () {
     var text = B.shareText(game);
-    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast('Copied. Paste it anywhere.'); }, function () { toast('Select the box and copy it.'); });
+    function copied() { toast('Copied. Paste it anywhere.'); }
+    function byHand() {      // older browsers: select the box and ask the browser to copy it
+      var ok = false;
+      try {
+        var range = document.createRange(); range.selectNodeContents($('#share-box'));
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        ok = document.execCommand('copy');
+      } catch (x) { ok = false; }
+      if (ok) copied(); else toast('Select the box and copy it.');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(copied, byHand); else byHand();
   });
 
   // ---------------------------------------------------------------- stats (Daily only, once per day)
@@ -149,7 +163,7 @@
     var nums = $('#nums');
     nums.textContent = '';
     [['Played', s.played], ['Won', s.played ? Math.round(100 * s.won / s.played) + '%' : '–'], ['Streak', streak], ['Best streak', s.best]]
-      .forEach(function (x) { var d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = x[0]; dd.textContent = x[1]; d.append(dt, dd); nums.appendChild(d); });
+      .forEach(function (x) { var d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = x[0]; dd.textContent = x[1]; d.appendChild(dt); d.appendChild(dd); nums.appendChild(d); });
     var dist = $('#dist'), max = Math.max.apply(null, s.dist.concat([s.lost, 1]));
     dist.textContent = '';
     s.dist.concat([s.lost]).forEach(function (v, i) {
@@ -157,9 +171,11 @@
       if (mode === 'daily' && game && game.over() && s.last === today && ((game.won() && i === game.guesses.length - 1) || (!game.won() && i === 6))) row.classList.add('today');
       var label = document.createElement('span'); label.textContent = i < 6 ? i + 1 : 'X';
       var bar = document.createElement('i'); bar.textContent = v; bar.style.width = Math.max(8, 100 * v / max) + '%';
-      row.append(label, bar); dist.appendChild(row);
+      row.appendChild(label); row.appendChild(bar); dist.appendChild(row);
     });
   }
 
-  start('daily');
+  // The installed app's shortcuts open ./?mode=practice or ./?mode=classic.
+  var asked = /[?&]mode=(practice|classic)\b/.exec(location.search || '');
+  start(asked ? asked[1] : 'daily');
 })();

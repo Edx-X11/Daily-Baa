@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0 (2027-01-01)
+
+Daily Baa as an app, on more systems.
+
+- **Installs from the website.** guess.etworks.xyz is now a full web app: install it from the browser on iPhone, iPad, Android, Windows, macOS, Linux, FreeBSD and ChromeOS, with its own icon and window. It plays with no connection.
+- **FreeBSD app**: a `.pkg` and a plain archive, built and started inside FreeBSD.
+- **Linux on ARM** (Raspberry Pi and the like): `.AppImage`, `.deb`, `.rpm` and a plain archive for aarch64.
+- **A terminal edition that runs anywhere**: one `.pyz` file for any system with Python 3.8 or newer. The Python package now needs 3.8, not 3.10.
+- **Older browsers**: the website's scripts no longer need a recent browser, and the daily sheep no longer depends on the browser's own SHA-256 (missing on old browsers and on pages opened without https).
+- The macOS app now asks for macOS 10.13 instead of 10.15.
+- Installed apps get Practice and Classic shortcuts on their icon.
+
 ## 2.0.0 (2026-12-14)
 
 Daily Baa, rebuilt from NumberGuessingGame.

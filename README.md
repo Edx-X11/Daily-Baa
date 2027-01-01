@@ -15,7 +15,9 @@ Play it in a browser or a terminal; both pick the same sheep. Themed with <a hre
 
 ## Download
 
-**[Get the latest release](https://github.com/Edx-X11/Daily-Baa/releases/latest)**: apps for Windows, macOS and Linux (AppImage, .deb, .rpm, Flatpak, Snap), Android, plus terminal editions that run as far back as Windows 7. See the wiki's [Apps](https://github.com/Edx-X11/Daily-Baa/wiki/Apps) page for which file to pick.
+**Install it from the website**: open [guess.etworks.xyz](https://guess.etworks.xyz/) and use your browser's Install option (on iPhone and iPad: Share, then Add to Home Screen). It gets its own icon and window and plays offline.
+
+**[Or get the latest release](https://github.com/Edx-X11/Daily-Baa/releases/latest)**: apps for Windows, macOS, Linux (AppImage, .deb, .rpm, Flatpak, Snap; x86-64 and ARM), FreeBSD and Android, plus terminal editions that run as far back as Windows 7 and a one-file `.pyz` for anything with Python 3.8. See the wiki's [Apps](https://github.com/Edx-X11/Daily-Baa/wiki/Apps) page for which to pick.
 
 ## How to play
 
@@ -40,7 +42,7 @@ python3 main.py --practice   # a random sheep
 python3 main.py --classic    # 1 to 6, three tries
 ```
 
-Or install it as a command: `pip install git+https://github.com/Edx-X11/Daily-Baa`, then `daily-baa`. Python 3.10 or newer, nothing else.
+Or install it as a command: `pip install git+https://github.com/Edx-X11/Daily-Baa`, then `daily-baa`. Python 3.8 or newer, nothing else.
 
 ## How everyone gets the same sheep
 
