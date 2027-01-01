@@ -14,10 +14,10 @@ env:
 
 jobs:
   python:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     strategy:
       matrix:
-        python: ['3.10', '3.13']
+        python: ['3.8', '3.13']
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -29,6 +29,11 @@ jobs:
         run: |
           pip install .
           printf '50\n' | daily-baa --practice --plain > round.txt
+          grep -q "Practice: a sheep is hiding" round.txt
+      - name: The one-file edition (.pyz)
+        run: |
+          python app/make-pyz.py Daily-Baa.pyz
+          printf '50\n' | python Daily-Baa.pyz --practice --plain > round.txt
           grep -q "Practice: a sheep is hiding" round.txt
 
   site:

@@ -1,29 +1,62 @@
 # Apps
 
-Daily Baa runs as an app as well as on the website. The app is the same game, working offline, in its own window. Every release has a build for each system: download from the **[latest release](https://github.com/Edx-X11/Daily-Baa/releases/latest)**.
+Daily Baa runs as an app as well as on the website: the same game, in its own window, working offline. There are two ways to get it.
+
+## 1. Install it from the website
+
+Open **[guess.etworks.xyz](https://guess.etworks.xyz/)** and install it from your browser. Nothing to download, and it updates itself.
+
+| Where | How |
+|---|---|
+| iPhone and iPad | In Safari: tap **Share**, then **Add to Home Screen**. Chrome, Edge and Firefox can do the same from iOS 16.4. |
+| Android | Chrome, Edge, Brave, Samsung Internet or Firefox: the menu's **Install app** or **Add to Home screen** |
+| Windows, Linux, FreeBSD, ChromeOS | Chrome, Edge, Brave or Vivaldi: the install button at the end of the address bar, or **Install Daily Baa** on the page |
+| Mac | Safari on macOS 14 or newer: **File**, then **Add to Dock**. Chrome, Edge, Brave or Vivaldi: the install button in the address bar. |
+
+Firefox on a computer can't install websites as apps; use one of the downloads below or another browser.
+
+Once installed it opens with no connection. Your streak is kept by the app, separately from the browser's.
+
+## 2. Download it
+
+Every release has a build for each system: download from the **[latest release](https://github.com/Edx-X11/Daily-Baa/releases/latest)**.
 
 | System | Download |
 |---|---|
 | Windows 10 and 11 | `Daily-Baa-<version>-windows-x64-setup.exe` (installer), `.msi`, or `-portable.zip` (no install) |
 | Windows 7 and 8 | `Daily-Baa-<version>-terminal-windows-7-x64.exe` (or `-x86` for 32-bit): the terminal edition |
-| macOS (Intel and Apple Silicon) | `Daily-Baa-<version>-macos-universal.dmg` |
-| Linux, any distro | `.AppImage` (make it executable and run it) or `-linux-x86_64.tar.gz` |
-| Debian, Ubuntu, Mint | `.deb` |
-| Fedora, openSUSE | `.rpm` |
+| macOS 10.13 or newer (Intel and Apple Silicon) | `Daily-Baa-<version>-macos-universal.dmg` |
+| Older Macs | the terminal edition: `-terminal-any.pyz` with Python 3.8 or newer |
+| Linux, any distro | `-linux-x86_64.AppImage` (make it executable and run it) or `-linux-x86_64.tar.gz` |
+| Debian, Ubuntu, Mint | `-linux-amd64.deb` |
+| Fedora, openSUSE | `-linux-x86_64.rpm` |
+| Linux on ARM (Raspberry Pi 4 and 5, ARM laptops) | `-linux-aarch64.AppImage`, `-linux-arm64.deb`, `-linux-aarch64.rpm` or `-linux-aarch64.tar.gz` |
 | Flatpak | `.flatpak`: `flatpak install --user <file>` |
 | Snap | `.snap`: `sudo snap install --dangerous <file>` |
-| Terminal (any system) | `-terminal-linux-x86_64`, `-terminal-macos-arm64`, `-terminal-macos-intel`, or `pip install` the wheel |
+| FreeBSD (amd64) | `-freebsd-amd64.pkg`: `pkg add ./Daily-Baa-<version>-freebsd-amd64.pkg`, or the plain `-freebsd-amd64.tar.gz` |
+| Terminal | `-terminal-linux-x86_64`, `-terminal-macos-arm64`, `-terminal-macos-intel`, or `pip install` the wheel |
+| Terminal, any system with Python 3.8 or newer | `-terminal-any.pyz`: `python3 Daily-Baa-<version>-terminal-any.pyz` (FreeBSD, OpenBSD, NetBSD, older Macs, any processor) |
 | Android | `Daily-Baa-<version>-android.apk`: open it on your phone and allow installing from your browser |
-| iPhone and iPad | open the website in Safari, tap Share, then **Add to Home Screen** |
+| iPhone and iPad | no download: install it from the website, as above |
 
 **First run**
 
 - **Windows**: SmartScreen may say "Windows protected your PC" because the app isn't code-signed. Click **More info**, then **Run anyway**.
 - **macOS**: the app isn't notarised by Apple. The first time, right-click it, choose **Open**, then **Open** again.
 - **Linux**: the app needs WebKitGTK 4.1, which most desktops already have. The Flatpak and Snap bring their own.
+- **FreeBSD**: the package depends on `webkit2-gtk_41`; install that first with `pkg install webkit2-gtk_41`, since `pkg add` of a file doesn't fetch it for you unless your package repository is set up.
 
 Every file's SHA-256 is listed in `SHA256SUMS-apps.txt` on the release.
 
+## What has and hasn't been tried
+
+The builds are made and checked by the **Apps** workflow, not by hand on each kind of computer:
+
+- The FreeBSD app is built inside FreeBSD, started there on a screen nobody sees to check it stays open, and its package is installed there.
+- The `.pyz` is run on Python 3.8 and a current Python.
+- The website's scripts are kept to JavaScript that old browsers understand, and a stylesheet gives older browsers plainer colours and fixed sizes. That has been checked by test, not on real old phones or Macs, so if something looks wrong on yours, [open an issue](https://github.com/Edx-X11/Daily-Baa/issues).
+- There is no App Store app for iPhone and iPad: Apple only lets signed apps from a paid developer account be installed, so the website is the iPhone and iPad app.
+
 ## How they're made
 
-The desktop apps wrap the website with [Tauri](https://tauri.app/), using the system's own web view, so each one is only a few MB. The terminal editions are the Python game packed into one file. The Windows 7 build uses Python 3.8, the last version that runs there. When a new version reaches `main`, the **Apps** workflow builds them all and attaches them to the release, so nothing is done by hand.
+The desktop apps wrap the website with [Tauri](https://tauri.app/), using the system's own web view, so each one is only a few MB. The terminal editions are the Python game packed into one file. The Windows 7 build uses Python 3.8, the last version that runs there. The website is an installable web app: a manifest names it and its icons, and a service worker keeps the game's files on your device. When a new version reaches `main`, the **Apps** workflow builds them all and attaches them to the release, so nothing is done by hand.

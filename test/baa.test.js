@@ -46,3 +46,26 @@ test('share text matches Python and never shows numbers', () => {
 test('random sheep stay in the field', () => {
   for (let i = 0; i < 2000; i++) { const n = B.randomIn(1, 6); assert.ok(n >= 1 && n <= 6 && Number.isInteger(n)); }
 });
+
+test('the built-in SHA-256 agrees with Node\'s', () => {
+  const crypto = require('node:crypto');
+  for (const text of ['', 'abc', 'daily-baa:2026-12-14', 'x'.repeat(55), 'x'.repeat(56), 'x'.repeat(64), 'x'.repeat(200)]) {
+    assert.equal(Buffer.from(B.sha256(text)).toString('hex'), crypto.createHash('sha256').update(text).digest('hex'), JSON.stringify(text.slice(0, 20)));
+  }
+  assert.equal(B.dailyNumberNow('2026-12-14'), Number(fs.readFileSync(path.join(__dirname, '..', 'spec', 'daily-numbers.tsv'), 'utf8').split('\n').find((l) => l.startsWith('2026-12-14')).split('\t')[1]));
+});
+
+test('the website\'s scripts keep to JavaScript old browsers understand', () => {
+  // No arrow functions, let/const, template text, async/await, classes or spread: nothing newer than 2011's
+  // JavaScript, so the page runs on old phones and computers. (The service worker only runs on newer ones.)
+  const dir = path.join(__dirname, '..', 'site', 'static');
+  for (const name of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
+    const code = fs.readFileSync(path.join(dir, name), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/.*$/gm, '$1')          // comments
+      .replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"/g, '""');                        // text
+    for (const [what, re] of [['an arrow function', /=>/], ['let or const', /\b(let|const)\s/], ['template text', /`/], ['async or await', /\b(async|await)\b/],
+      ['a class', /\bclass\s+\w/], ['spread', /\.\.\./], ['?. or ??', /\?\.[a-zA-Z(]|\?\?/], ['dataset', /\.dataset\b/], ['closest()', /\.closest\(/], ['padStart', /padStart/]]) {
+      assert.ok(!re.test(code), name + ' uses ' + what);
+    }
+  }
+});
