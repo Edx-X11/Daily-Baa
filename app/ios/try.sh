@@ -11,7 +11,7 @@ xcrun simctl install "$id" "$app"
 xcrun simctl launch "$id" $bid --try
 docs="$(xcrun simctl get_app_container "$id" $bid data)/Documents"
 r=; for i in $(seq 40); do sleep 3; r=$(cat "$docs/result.txt" 2>/dev/null || true); [ -z "$r" ] || break; done
-echo "RESULT: $r"; shot tried
+echo "RESULT: $r"; sleep 5; shot tried
 [ -n "$r" ] || { xcrun simctl spawn "$id" log show --last 3m --predicate 'process == "DailyBaa"' | grep -v "^Filter" | tail -60; ls -la "$docs" || true; exit 1; }
 case $r in *NOT*) exit 1 ;; esac
 # and again as anyone would open it: what was done is still there
