@@ -15,4 +15,4 @@ echo "RESULT: $r"; sleep 5; shot tried
 [ -n "$r" ] || { xcrun simctl spawn "$id" log show --last 3m --predicate 'process == "DailyBaa"' | grep -v "^Filter" | tail -60; ls -la "$docs" || true; exit 1; }
 case $r in *NOT*) exit 1 ;; esac
 # and again as anyone would open it: what was done is still there
-xcrun simctl terminate "$id" $bid; xcrun simctl launch "$id" $bid; sleep 6; shot reopened
+xcrun simctl terminate "$id" $bid; xcrun simctl launch "$id" $bid; sleep 20; shot reopened
